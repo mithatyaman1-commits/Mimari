@@ -13,7 +13,7 @@ import {
   type SnapshotCameraData,
 } from '@pascal-app/editor'
 import { PascalWebXRButton } from '@webxr/plugin/pascal-editor'
-import { Hammer, Layers, Package, Palette, Settings } from 'lucide-react'
+import { Calculator, Hammer, Layers, Package, Palette, Settings } from 'lucide-react'
 import Image from 'next/image'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -31,6 +31,7 @@ import { BuildTab } from './build-tab'
 import { EditorNavbar } from './editor-navbar'
 import { KitchenCommands } from './kitchen-browser'
 import { PaintPanel } from './paint-panel'
+import { TakeoffPanel } from './takeoff-panel'
 import { EditorViewerToolbarLeft, EditorViewerToolbarRight } from './viewer-toolbar'
 import { useWebXRFeature, useWebXRInstalled, WebXRFeatureRuntime } from './webxr-feature-gate'
 
@@ -121,6 +122,14 @@ const SIDEBAR_TABS: (Omit<SidebarTab, 'label'> & {
         width={32}
       />
     ),
+  },
+  {
+    id: 'takeoff',
+    label: /* i18n */ { id: 'app.sceneLoader.takeoff', message: 'Takeoff' },
+    component: TakeoffPanel,
+    mobileDefaultSnap: 0.5,
+    mobileIcon: <Calculator className="h-5 w-5" />,
+    icon: <Calculator className="h-7 w-7 text-sidebar-foreground/90" strokeWidth={1.5} />,
   },
   {
     id: 'settings',

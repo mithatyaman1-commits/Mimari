@@ -910,6 +910,7 @@ export {
   type SceneStructureResult,
   type StructureIdFactory,
 } from './lib/structure-reconcile'
+export * from './lib/takeoff'
 export {
   advanceStroke,
   type BrushSettings,
