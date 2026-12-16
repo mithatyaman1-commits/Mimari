@@ -20,11 +20,16 @@ import { treesHostPanel, treesPlugin } from '@pascal-app/plugin-trees'
 import { configureViewer, registerViewerPresentation } from '@pascal-app/viewer'
 import { webXRHostPanel, webXRPlugin } from '@webxr/plugin'
 
+// Mimari serves every asset from its own origin (scripts/mimari/fetch-upstream.sh puts the
+// material and item libraries in public/), so the editor works offline and contacts no CDN.
 configureViewer({
   sfxBaseUrl: '/audios/sfx',
   iconsBaseUrl: '/icons',
-  assetsBaseUrl: process.env.NEXT_PUBLIC_ASSETS_CDN_URL,
+  assetsBaseUrl:
+    process.env.NEXT_PUBLIC_ASSETS_CDN_URL ||
+    (typeof window !== 'undefined' ? window.location.origin : undefined),
   storageUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+  decoders: { dracoPath: '/decoders/draco/', basisPath: '/decoders/basis/' },
 })
 
 // Usage checks (passages, turning circles, flow widths) are off unless the build says so; Next

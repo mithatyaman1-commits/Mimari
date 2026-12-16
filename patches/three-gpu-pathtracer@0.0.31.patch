@@ -1,0 +1,16 @@
+diff --git a/src/webgpu/PathTracerBackend.js b/src/webgpu/PathTracerBackend.js
+index d985186dc86c1cea4d488846627c5dfffa080346..388f5e2c6ef8711e6a9a6debbcc2bb74a6f7dc00 100644
+--- a/src/webgpu/PathTracerBackend.js
++++ b/src/webgpu/PathTracerBackend.js
+@@ -64,7 +64,10 @@ export class PathTracerBackend {
+ 
+ 		// times the updates from three.js r188, which replaces the renderer's "trackTimestamp" with GPUTimer. Read
+ 		// as a member since older versions don't export it, which a named import would fail to load
+-		this.gpuTimer = THREE.GPUTimer ? new THREE.GPUTimer( renderer ) : null;
++		// Mimari: bundlers such as Turbopack reject a static member read of an export r187 lacks, so
++		// look it up by a computed key.
++		const GPUTimer = THREE[ 'GPU' + 'Timer' ];
++		this.gpuTimer = GPUTimer ? new GPUTimer( renderer ) : null;
+ 
+ 		this.outputTarget = createOutputTarget( 'Output' );
+ 		this.sampleCountTarget = createSampleCountTarget( 'Sample Count' );

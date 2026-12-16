@@ -20,9 +20,9 @@
     "@pascal-app/editor": "*",
     "@pascal-app/mcp": "*",
     "@pascal-app/nodes": "*",
+    "@pascal-app/plugin-bath-space": "workspace:*",
     "@pascal-app/plugin-bones": "workspace:*",
     "@pascal-app/plugin-environment": "workspace:*",
-    "@pascal-app/plugin-bath-space": "workspace:*",
     "@pascal-app/plugin-landscape": "workspace:*",
     "@pascal-app/plugin-pool": "workspace:*",
     "@pascal-app/plugin-streetscape": "workspace:*",
@@ -38,6 +38,7 @@
     "geist": "^1.10.0",
     "lucide-react": "^1.91.0",
     "next": "16.5.1",
+    "oidn-webgpu": "0.6",
     "postcss": "^8.5.35",
     "react": "19.3.1",
     "react-colorful": "^5.9.0",
@@ -45,6 +46,8 @@
     "tailwind-merge": "^3.7.3",
     "tailwindcss": "^4.3.5",
     "three": "^0.187",
+    "three-gpu-pathtracer": "0.0.31",
+    "three-mesh-bvh": "0.10.1",
     "zod": ">=4.6.7 <4.7"
   },
   "devDependencies": {

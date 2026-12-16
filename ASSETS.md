@@ -1,5 +1,12 @@
 # Bundled Assets Licence and Provenance (`ASSETS.md`)
 
+> **Mimari notu.** Bu dosya Pascal Editor'den devralındı. Aşağıda lisansı "No licence recorded yet",
+> "Not granted yet" ya da "Unlicensed" olan gruplar ile Pascal ve Vercel logoları Mimari reposuna
+> **eklenmez**: `.gitignore` onları dışarıda tutar ve [`scripts/mimari/fetch-upstream.sh`](scripts/mimari/fetch-upstream.sh)
+> yalnızca yerel kullanım için doğrudan Pascal'ın herkese açık reposundan indirir. Mimari'nin kendi
+> eklediği varlıklar tablonun ilk satırlarındadır.
+
+
 The root [`LICENSE`](LICENSE) (**MIT License**) covers the source code in this repository, including `@pascal-app/*` packages, `apps/editor`, `apps/ifc-converter`, the CLI, the MCP server, procedural node geometry (walls, slabs, roofs, stairs, openings, cabinets, and procedural items), and the deterministic asset generator scripts under [`scripts/`](scripts).
 
 **Bundled 3D models, PBR textures, icons, demo scenes, and recorded audio files under [`apps/editor/public/`](apps/editor/public) (as well as remote catalog assets served from `editor.pascal.app` and Pascal's public storage bucket) are not covered by the code's MIT licence unless an asset group below explicitly states MIT or another open licence.** Until Pascal Group Inc. records a standalone licence grant for an unverified group, do not treat those files as MIT-licensed and do not redistribute them in third-party or commercial products.
@@ -8,6 +15,9 @@ The root [`LICENSE`](LICENSE) (**MIT License**) covers the source code in this r
 
 | Asset group | Location | Licence | Commercial / SaaS use | Original source | Attribution / conditions |
 |---|---|---|---|---|---|
+| Mimari logos | `apps/editor/public/{mimari-logo-full,mimari-logo-shape}.svg` | [MIT](LICENSE) | Yes | Mimari contributors (drawn for Mimari) | Retain MIT notice |
+| Draco & Basis decoders | `apps/editor/public/decoders/draco/`, `apps/editor/public/decoders/basis/` | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) | Yes | Copied unmodified from `three@0.187.0` `examples/jsm/libs/` (Google Draco, Binomial Basis Universal) | Keep [`decoders/README.md`](apps/editor/public/decoders/README.md) |
+| OIDN denoiser weights | `apps/editor/public/denoise/rt_hdr_alb_nrm.tza` | [Apache 2.0](apps/editor/public/denoise/LICENSE-oidn-weights.txt) | Yes | Intel Open Image Denoise ([`RenderKit/oidn-weights`](https://github.com/RenderKit/oidn-weights)), via `three-gpu-pathtracer@0.0.31` examples | Keep [`LICENSE-oidn-weights.txt`](apps/editor/public/denoise/LICENSE-oidn-weights.txt) and [`denoise/README.md`](apps/editor/public/denoise/README.md) |
 | Source code & procedural geometry | `packages/*`, `apps/*` source, `scripts/*` | [MIT](LICENSE) | Yes | Pascal Group Inc. and contributors | Retain copyright and MIT permission notice |
 | Environment HDRIs (3 files) | `apps/editor/public/hdri/{meadow_2_1k,photo_studio_loft_hall_1k,venice_sunset_1k}.hdr` | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Yes | Poly Haven ([`meadow_2`](https://polyhaven.com/a/meadow_2) and [`photo_studio_loft_hall`](https://polyhaven.com/a/photo_studio_loft_hall) by Sergej Majboroda; [`venice_sunset`](https://polyhaven.com/a/venice_sunset) by Greg Zaal) | None required |
 | Web, app & PDF fonts | `apps/editor/public/fonts/*.ttf` (with [`LICENSE-Geist.txt`](apps/editor/public/fonts/LICENSE-Geist.txt), [`LICENSE-PlusJakartaSans.txt`](apps/editor/public/fonts/LICENSE-PlusJakartaSans.txt)), `apps/editor/app/fonts/*.woff` (with [`LICENSE.txt`](apps/editor/app/fonts/LICENSE.txt)), `packages/editor/src/lib/floorplan/pdf-fonts/*.ttf` | [SIL OFL 1.1](https://openfontlicense.org/) | Yes (bundling, web serving, and PDF embedding allowed; font files may not be sold standalone) | Tokotype (`Plus Jakarta Sans`), Vercel & basement.studio (`Geist`, `Geist Mono`), Google & Red Hat (`Liberation Sans`) | Retain exact copyright notices and OFL-1.1 text per font version (see Section 2); respect Reserved Font Names on modified derivatives |

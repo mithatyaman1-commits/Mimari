@@ -31,6 +31,7 @@ import {
   ArrowDown,
   ArrowUp,
   BrickWall,
+  Camera,
   Check,
   ChevronsLeft,
   ChevronsRight,
@@ -55,8 +56,8 @@ import {
   Tag,
 } from 'lucide-react'
 import Image from 'next/image'
-import { type ReactNode, useCallback } from 'react'
-import { flushSync } from 'react-dom'
+import { lazy, type ReactNode, Suspense, useCallback, useState } from 'react'
+import { createPortal, flushSync } from 'react-dom'
 import { displayMenuLayout } from '@/lib/display-menu'
 import { cn } from '@/lib/utils'
 import { Tooltip, TooltipContent, TooltipTrigger } from './toolbar-tooltip'
@@ -823,6 +824,35 @@ function WalkthroughButton() {
   )
 }
 
+const RenderStudio = lazy(() =>
+  import('./render-studio').then((module) => ({ default: module.RenderStudio })),
+)
+
+function RenderButton() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <ToolbarTooltip label="Fotogerçekçi render (yol izleme)">
+        <button
+          className="flex items-center gap-1.5 px-2.5 font-medium text-muted-foreground/80 text-xs transition-colors hover:bg-white/8 hover:text-foreground/90"
+          onClick={() => setOpen(true)}
+          type="button"
+        >
+          <Camera className="h-3.5 w-3.5 shrink-0" />
+          <span>Render</span>
+        </button>
+      </ToolbarTooltip>
+      {open &&
+        createPortal(
+          <Suspense fallback={null}>
+            <RenderStudio onClose={() => setOpen(false)} />
+          </Suspense>,
+          document.body,
+        )}
+    </>
+  )
+}
+
 function PreviewButton() {
   const i18n = usePascalI18n()
   return (
@@ -911,6 +941,7 @@ export function EditorViewerToolbarRight({
             <VRButton active={vrActive} disabled={vrDisabled} label={label} onToggle={onVRToggle} />
           ) : null))
         : null}
+      <RenderButton />
       <PreviewButton />
     </div>
   )

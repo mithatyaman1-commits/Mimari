@@ -102,6 +102,7 @@ test('Next and public/ static assets skip the proxy', () => {
     '/demos/demo_1.json',
     '/fonts/PlusJakartaSans-SemiBold.ttf',
     '/hdri/venice_sunset_1k.hdr',
+    '/denoise/rt_hdr_alb_nrm.tza',
     '/icons/column.webp',
     '/items/round-carpet/model.glb',
     '/material/concrete/prepared_drywall/prepared_drywall_normal_512.ktx2',
