@@ -15,7 +15,13 @@ import {
   resolveRevision,
 } from './i18n-git'
 import { checkRepositoryLiterals } from './i18n-literals'
-import { ALL_LOCALES, RELEASE_LOCALES, TARGET_LOCALES } from './i18n-locales'
+import {
+  ALL_LOCALES,
+  DRAFT_VISIBLE_LOCALES,
+  RELEASE_LOCALES,
+  TARGET_LOCALES,
+  type TargetLocale,
+} from './i18n-locales'
 import { checkDefinitionMessages, writeDefinitionMessages } from './i18n-node-messages'
 
 export type SourceMessage = {
@@ -714,6 +720,8 @@ function messagesForCompilation(locale: string, sources: SourceMessage[]): Recor
       .filter((item) => {
         if (item.obsolete || !item.msgstr[0]) return false
         if (locale === 'en') return true
+        const current = commentValue(item, SOURCE_HASH_PREFIX) === sourceHashes.get(item.msgid)
+        if (DRAFT_VISIBLE_LOCALES.includes(locale as TargetLocale)) return current
         return (
           !item.flags.fuzzy &&
           commentValue(item, REVIEW_PREFIX) === 'human' &&
@@ -1017,6 +1025,7 @@ export function checkTranslationEntries(
     for (const source of sources) {
       const entry = entries[source.id]
       if (!entry?.translation) {
+        if (DRAFT_VISIBLE_LOCALES.includes(locale)) continue
         errors.push(`${locale}: missing "${source.id}"`)
         continue
       }
@@ -1147,6 +1156,13 @@ function isApproved(entry: TranslationEntry | undefined, source: SourceMessage):
   )
 }
 
+function isCurrentDraftOrApproved(
+  entry: TranslationEntry | undefined,
+  source: SourceMessage | undefined,
+): boolean {
+  return Boolean(source && entry?.translation && entry.sourceHash === hashSource(source.message))
+}
+
 /** The compiled module a browser loads for one locale, as message IDs. */
 export function readCompiledPack(locale: string): Record<string, unknown> {
   const text = readFileSync(compiledCatalogPath(locale), 'utf8')
@@ -1170,7 +1186,10 @@ export function packLeaks(
   for (const locale of TARGET_LOCALES) {
     for (const id of Object.keys(packs[locale] ?? {})) {
       const source = byId.get(id)
-      if (!source || !isApproved(current[locale]?.[id], source)) {
+      const shippable = DRAFT_VISIBLE_LOCALES.includes(locale)
+        ? isCurrentDraftOrApproved(current[locale]?.[id], source)
+        : source && isApproved(current[locale]?.[id], source)
+      if (!shippable) {
         errors.push(`${locale}: compiled pack ships unreviewed "${id}"`)
       }
     }
@@ -1487,8 +1506,56 @@ async function main(): Promise<void> {
     return
   }
 
+  if (command === 'import-drafts') {
+    // Translations prepared outside the API provider (for example in an
+    // agent session) land as drafts, exactly like `translate` output.
+    const file = process.argv[3]
+    if (!file) throw new Error('Usage: bun scripts/i18n.ts import-drafts <drafts.json>')
+    const drafts = readJson<Record<string, Record<string, string>>>(resolve(file))
+    const sources = readSourceMessages()
+    const sourceById = new Map(sources.map((source) => [source.id, source]))
+    const glossary = readJson<Glossary>(GLOSSARY_PATH)
+    const provider: TranslationProvider = {
+      name: 'agent-draft',
+      model: 'unrecorded',
+      translate: () => Promise.reject(new Error('import-drafts does not call a provider')),
+    }
+    const invalid: string[] = []
+    for (const [locale, translations] of Object.entries(drafts)) {
+      if (!TARGET_LOCALES.includes(locale as TargetLocale)) {
+        throw new Error(`Unknown bundled locale "${locale}"`)
+      }
+      const entries: Record<string, TranslationEntry> = {}
+      for (const [id, translation] of Object.entries(translations)) {
+        const source = sourceById.get(id)
+        if (!source) throw new Error(`${locale}: unknown message "${id}"`)
+        const errors = validateTranslation(source.message, translation, locale, glossary)
+        if (errors.length > 0) {
+          invalid.push(`${locale}: invalid "${id}": ${errors.join('; ')}`)
+          continue
+        }
+        entries[id] = {
+          translation,
+          sourceHash: hashSource(source.message),
+          review: 'required',
+          fuzzy: true,
+        }
+      }
+      const path = catalogPath(locale)
+      const po = parsePo(readFileSync(path, 'utf8'))
+      applyTranslations(po, sources, entries, provider)
+      writePo(path, po)
+      console.log(
+        `${locale}: ${Object.keys(entries).length} drafts written (fuzzy, Review: required)`,
+      )
+    }
+    if (invalid.length > 0) throw new Error(invalid.join('\n'))
+    writeCompiledCatalogs()
+    return
+  }
+
   throw new Error(
-    'Usage: bun scripts/i18n.ts <extract|compile|check [--reviewed]|release-check [--base <rev>|--base-dir <dir>]|translate> [locale...]',
+    'Usage: bun scripts/i18n.ts <extract|compile|check [--reviewed]|release-check [--base <rev>|--base-dir <dir>]|translate|import-drafts <file>> [locale...]',
   )
 }
 

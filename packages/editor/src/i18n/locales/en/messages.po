@@ -468,6 +468,10 @@ msgid "app.sceneLoader.settings"
 msgstr "Settings"
 
 #: apps/editor/components/scene-loader.tsx
+msgid "app.sceneLoader.takeoff"
+msgstr "Takeoff"
+
+#: apps/editor/components/scene-loader.tsx
 msgid "app.sceneLoader.yourChangesHavenTBeenSaved"
 msgstr "Your changes haven't been saved. Reload to pick up the latest version."
 

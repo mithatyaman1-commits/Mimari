@@ -1121,6 +1121,16 @@ msgstr "Scena"
 msgid "app.sceneLoader.settings"
 msgstr "Impostazioni"
 
+# English: "Takeoff"
+# Source-Hash: dbaba906c6d62870
+# Review: required
+# AI-Provider: agent-draft
+# AI-Model: unrecorded
+#: apps/editor/components/scene-loader.tsx
+#, fuzzy
+msgid "app.sceneLoader.takeoff"
+msgstr "Computo"
+
 # Source-Hash: ee255fa26d076dcc
 # Review: required
 # AI-Provider: claude-code
