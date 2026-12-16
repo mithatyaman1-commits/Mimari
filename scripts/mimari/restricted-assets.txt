@@ -1,0 +1,17 @@
+# Pascal Editor'ün ASSETS.md dosyasına göre yeniden dağıtım izni OLMAYAN varlıklar.
+# Bu yollar git'e eklenmez (.gitignore); fetch-upstream.sh yerel kullanım için indirir.
+apps/editor/public/items
+apps/editor/public/material/concrete
+apps/editor/public/material/fabric
+apps/editor/public/material/flooring
+apps/editor/public/material/leather
+apps/editor/public/material/metal
+apps/editor/public/material/roofing
+apps/editor/public/material/siding
+apps/editor/public/material/wood
+apps/editor/public/material-preview/cloth-drape.glb
+apps/editor/public/icons
+apps/editor/public/cursor.svg
+apps/editor/public/demos/demo_1.json
+apps/editor/public/audios/sfx
+public/icons/spawn-point.svg
