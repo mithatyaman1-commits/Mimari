@@ -57,8 +57,9 @@ while read -r target repo sha; do
       const fs = require("fs"); const p = process.argv[1] + "/package.json";
       const pkg = JSON.parse(fs.readFileSync(p, "utf8"));
       const own = ["core", "editor", "viewer"].map((n) => "@pascal-app/" + n);
-      for (const field of ["devDependencies", "peerDependencies"])
-        for (const name of own) if (pkg[field]) delete pkg[field][name];
+      // Geliştirme araçları (typescript, zod kopyası) ana çalışma alanından gelir.
+      delete pkg.devDependencies;
+      for (const name of own) if (pkg.peerDependencies) delete pkg.peerDependencies[name];
       pkg.dependencies = { ...(pkg.dependencies || {}) };
       for (const name of own) pkg.dependencies[name] = "workspace:*";
       delete pkg.scripts;
