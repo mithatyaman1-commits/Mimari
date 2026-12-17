@@ -33,7 +33,11 @@ main{max-width:1240px;margin:0 auto;padding:8px 16px 32px;display:grid;grid-temp
 .die.held .face{outline:3px solid var(--brass);outline-offset:4px;border-radius:20%}
 .die.roll{animation:tumble .8s cubic-bezier(.2,.7,.3,1)}
 @keyframes tumble{0%{transform:translate(var(--fx,0px),var(--fy,-40px)) rotate(var(--fr,-200deg)) scale(.8)}60%{transform:translate(calc(var(--fx,0px)*-.06),calc(var(--fy,-40px)*-.06)) rotate(20deg)}100%{transform:none}}
-@media(prefers-reduced-motion:reduce){.die.roll{animation:none}.die{transition:none}}
+.die.rattle .face{animation:rattle .11s ease-in-out infinite alternate}
+.die.rattle:nth-child(2n) .face{animation-duration:.09s;animation-direction:alternate-reverse}
+.die.rattle:nth-child(3n) .face{animation-duration:.13s}
+@keyframes rattle{0%{transform:translate(-5px,3px) rotate(-9deg)}50%{transform:translate(4px,-4px) rotate(6deg)}100%{transform:translate(-2px,5px) rotate(11deg)}}
+@media(prefers-reduced-motion:reduce){.die.roll,.die.rattle .face{animation:none}.die{transition:none}}
 .total{text-align:center;margin-top:14px}
 .total strong{display:block;font-size:clamp(48px,10vw,80px);line-height:1;font-weight:800;color:var(--brass)}
 .total span{color:var(--mute)}
@@ -144,15 +148,25 @@ const isDouble=()=>S.tavla&&S.sides===6&&S.vals.length===2&&S.vals[0]===S.vals[1
 const total=v=>v.reduce((a,b)=>a+b,0)*(isDouble()?2:1);
 
 let ac;
+function audio(){try{ac=ac||new AudioContext();if(ac.state!=='running')ac.resume();return ac}catch(e){return null}}
+for(const x of['pointerdown','keydown'])addEventListener(x,audio,{passive:true});
+function blip(t,f,v,len){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.01)}
+function tick(){
+  if(!S.sound||!audio())return;
+  try{const t=ac.currentTime,k=1+Math.floor(Math.random()*2);for(let i=0;i<k;i++)blip(t+i*.025,500+Math.random()*700,.12,.035)}catch(e){}
+}
 function clack(){
-  if(!S.sound)return;
-  try{ac=ac||new AudioContext();const t=ac.currentTime;
+  if(!S.sound||!audio())return;
+  try{const t=ac.currentTime;
     for(let k=0;k<4;k++){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=180+Math.random()*260;
       g.gain.setValueAtTime(.0001,t+k*.09);g.gain.exponentialRampToValueAtTime(.25,t+k*.09+.005);g.gain.exponentialRampToValueAtTime(.0001,t+k*.09+.07);
       o.connect(g).connect(ac.destination);o.start(t+k*.09);o.stop(t+k*.09+.08)}
   }catch(e){}
 }
 function roll(fx,fy){
+  if(rat)return;
   fit();
   const st=$('dice').style;st.setProperty('--fx',(fx??0)+'px');st.setProperty('--fy',(fy??-40)+'px');st.setProperty('--fr',(fx>0?200:-200)+'deg');
   try{navigator.vibrate?.(40)}catch(e){}
@@ -175,14 +189,27 @@ $('felt').onpointerup=e=>{
   if(!fl)return;const dx=e.clientX-fl.x,dy=e.clientY-fl.y,dt=performance.now()-fl.t,d=Math.hypot(dx,dy);fl=null;
   if(d>40&&d/dt>.4){skip=true;setTimeout(()=>skip=false,350);const k=Math.min(220,d)/d;roll(-dx*k,-dy*k)}
 };
-$('felt').onclick=e=>{if(skip){skip=false;return}const d=e.target.closest('.die');if(d){const i=+d.dataset.i;S.held[i]=!S.held[i];draw(false)}else roll()};
+$('felt').onclick=e=>{if(skip){skip=false;return}if(rat)return;const d=e.target.closest('.die');if(d){const i=+d.dataset.i;S.held[i]=!S.held[i];draw(false)}else roll()};
 
+let rat=null;
+function rattle(ms){
+  const now=performance.now();
+  if(rat){rat.end=Math.max(rat.end,now+ms);return}
+  fit();if(S.held.filter(Boolean).length>=S.n)return;
+  rat={end:now+Math.max(ms,1200),n:0};
+  document.querySelectorAll('.die').forEach((d,i)=>{if(!S.held[i])d.classList.add('rattle')});
+  rat.id=setInterval(()=>{
+    document.querySelectorAll('.die.rattle').forEach(d=>{d.querySelector('.face').outerHTML=face(rnd(S.sides),S.sides)});
+    tick();if(rat.n++%3===0)try{navigator.vibrate?.(15)}catch(e){}
+    if(performance.now()>rat.end){clearInterval(rat.id);rat=null;roll((Math.random()-.5)*300,-160)}
+  },90);
+}
 const isTop=(()=>{try{return window.self===window.top}catch(e){return false}})();
 let last=-1e9,prev=null;
 function onMotion(e){
   const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
   if(prev){const j=Math.abs(a.x-prev.x)+Math.abs(a.y-prev.y)+Math.abs(a.z-prev.z),t=performance.now();
-    if(j>28&&t-last>900){last=t;roll((Math.random()-.5)*300,-160)}}
+    if(rat?j>14:j>28&&t-last>900){last=t;rattle(450)}}
   prev={x:a.x,y:a.y,z:a.z};
 }
 function shakeOn(){addEventListener('devicemotion',onMotion);$('shakeBtn').hidden=true;$('shakeNote').textContent='Sallama açık: telefonu salla, zarlar atılsın.'}
